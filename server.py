@@ -731,6 +731,26 @@ async def shopify_get_collection_products(params: GetCollectionProductsInput) ->
         return _error(e)
 
 
+class AddProductToCollectionInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    collection_id: int = Field(..., description="Custom collection ID to add the product to")
+    product_id:    int = Field(..., description="Product ID to add")
+
+
+@mcp.tool(
+    name="shopify_add_product_to_collection",
+    annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": True},
+)
+async def shopify_add_product_to_collection(params: AddProductToCollectionInput) -> str:
+    """Add a product to a custom collection."""
+    try:
+        body = {"collect": {"collection_id": params.collection_id, "product_id": params.product_id}}
+        data = await _request("POST", "collects.json", body=body)
+        return _fmt(data.get("collect", data))
+    except Exception as e:
+        return _error(e)
+
+
 # ═══════════════════════════════════════════════════════════════════════════
 # INVENTORY
 # ═══════════════════════════════════════════════════════════════════════════
